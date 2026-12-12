@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puente P4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  presentación de producto de ingeniería: sobria, precisa, con el objeto como protagonista
+   IDEA   el banco de pruebas: el puente real en 3D que se desarma, se traba y se imprime al bajar
+   PICTURE el modelo 3D del P4 a pantalla completa, guiado por el scroll; luego un visor libre
+   COLOUR grafito de estudio, PLA marfil, azul de las cerchas y naranjo de los soportes como acentos
+   TYPE   Inter Tight para títulos, Inter para texto
+   LAYOUT escena fija con tarjetas que pasan por encima; en teléfono, tarjetas abajo y el modelo arriba */
+:root{color-scheme:dark;--bg:#0b0d10;--ink:#f3f3f1;--sub:#a3a7ad;--line:#262a30;--glass:rgba(17,19,23,.74);
+--azul:#5b9be0;--nar:#e8a04e;--claro:#f5f5f3;--claro-ink:#17191c;--claro-sub:#61656b;--claro-line:#dcdcd8;--panel:#ececea}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit}
+.band{padding-block:clamp(72px,9vw,128px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1200px;margin-inline:auto}
+.claro{background:var(--claro);color:var(--claro-ink);--ink:var(--claro-ink);--sub:var(--claro-sub);--line:var(--claro-line);--azul:#2f6fb5;--nar:#b8661a}
+.sub{color:var(--sub)}
+.small{font-size:14px;color:var(--sub)}
+.h2{font-size:clamp(34px,5vw,58px);font-weight:700}
+.lead{font-size:clamp(18px,1.9vw,22px);line-height:1.45;color:var(--sub);max-width:44ch;margin-top:18px}
+.lead b{color:var(--ink);font-weight:600}
+.head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:end;margin-bottom:clamp(36px,5vw,60px)}
+.head .lead{margin-top:0}
+/* barra superior */
+.top{position:fixed;top:0;left:0;right:0;z-index:30;backdrop-filter:saturate(170%) blur(16px);-webkit-backdrop-filter:saturate(170%) blur(16px);background:rgba(11,13,16,.6);border-bottom:1px solid rgba(255,255,255,.06)}
+.top .scroll{display:flex;gap:2px;overflow-x:auto;max-width:1200px;margin-inline:auto;padding:9px max(5vw,16px);scrollbar-width:none}
+.top a{flex:none;color:#f3f3f1;text-decoration:none;font-size:14px;padding:6px 12px;border-radius:99px;opacity:.72}
+.top a:hover,.top a.on{opacity:1;background:rgba(255,255,255,.09)}
+.top .marca{font-weight:600;opacity:1;margin-right:6px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+/* historia 3D */
+.historia{position:relative}
+.escenario{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(120% 90% at 65% 40%,#1a1e24 0%,#0b0d10 62%)}
+.escenario canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.etq{position:absolute;inset:0;pointer-events:none}
+.etq span{position:absolute;transform:translate(-50%,-130%);background:rgba(10,12,15,.82);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:500;padding:5px 10px;border-radius:99px;white-space:nowrap;opacity:0;transition:opacity .25s}
+.etq span::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:16px;background:rgba(255,255,255,.45)}
+.carga{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:var(--sub);font-size:14px}
+.carga b{display:block;font-family:"Inter Tight",sans-serif;font-size:44px;color:var(--ink);font-weight:600}
+.capnav{position:absolute;right:max(2.5vw,14px);top:50%;transform:translateY(-50%);display:grid;gap:4px;z-index:3}
+.capnav button{display:flex;align-items:center;justify-content:flex-end;gap:10px;background:none;border:0;cursor:pointer;padding:6px 0;min-height:32px;color:var(--sub);font-size:13px}
+.capnav button i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25);transition:all .3s}
+.capnav button span{opacity:0;transition:opacity .3s}
+.capnav:hover button span,.capnav button.on span{opacity:1}
+.capnav button.on{color:var(--ink)}
+.capnav button.on i{background:var(--nar);transform:scale(1.5)}
+.prog{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--azul),var(--nar));width:0;z-index:3}
+.pasos{position:relative;z-index:2;margin-top:-100vh;margin-top:-100svh;pointer-events:none}
+.paso{min-height:115vh;display:flex;align-items:center;padding:12vh max(5vw,16px)}
+.paso .tj{pointer-events:auto;width:min(410px,100%);background:var(--glass);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:26px 26px 24px}
+.tj .tag{display:inline-block;font-size:14px;font-weight:600;color:var(--nar);margin-bottom:10px}
+.tj h2{font-size:clamp(26px,2.6vw,34px);font-weight:700;margin-bottom:12px}
+.tj p{color:#c9ccd1;font-size:16px}
+.tj p+p{margin-top:10px}
+.tj b{color:#fff;font-weight:600}
+.cifras{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+.cifras div{display:grid}
+.cifras strong{font-family:"Inter Tight",sans-serif;font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.cifras span{font-size:13px;color:var(--sub)}
+.fotos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.fotos img{border-radius:12px;aspect-ratio:4/3;object-fit:cover;width:100%}
+.fotos.una{grid-template-columns:1fr}.fotos.una img{aspect-ratio:16/9}
+.cambio{margin-top:12px;display:grid;gap:8px}
+.cambio p{font-size:15px;padding-left:12px;border-left:2px solid rgba(255,255,255,.18)}
+.dl{display:grid;margin-top:14px}
+.dl div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid rgba(255,255,255,.1);padding:9px 0;font-size:15px}
+.dl div span:last-child{font-weight:600;white-space:nowrap;text-align:right}
+.hero{align-items:flex-start;padding-top:20vh}
+.hero .titulo{pointer-events:auto;max-width:640px}
+.hero .kick{color:var(--nar);font-weight:600;font-size:17px;margin-bottom:14px}
+.hero h1{font-size:clamp(64px,11vw,150px);font-weight:700;letter-spacing:-.04em;line-height:.92}
+.hero .lead{color:#c9ccd1;max-width:30ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chips span{font-size:14px;padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);white-space:nowrap}
+.pista{margin-top:34px;font-size:14px;color:var(--sub);display:flex;align-items:center;gap:10px}
+.pista i{width:22px;height:34px;border:1.5px solid rgba(255,255,255,.4);border-radius:12px;position:relative}
+.pista i::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:#fff;animation:rueda 1.8s infinite}
+@keyframes rueda{0%{opacity:0;transform:translateY(-3px)}40%{opacity:1}100%{opacity:0;transform:translateY(9px)}}
+/* flujo */
+.flujo{position:relative;margin-top:8px}
+.rail{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.nodo{position:relative;z-index:1;text-align:left;background:#14171c;border:1px solid var(--line);border-radius:18px;padding:16px 14px;min-height:132px;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .3s,background .3s,transform .3s}
+.nodo:hover{border-color:#3a4049}
+.nodo.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,#14171c);transform:translateY(-4px)}
+.nodo .q{font-size:13px;font-weight:600;color:var(--c)}
+.nodo b{font-family:"Inter Tight",sans-serif;font-size:17px;line-height:1.15;font-weight:600}
+.nodo small{font-size:13px;color:var(--sub);line-height:1.35}
+.per{--c:#e8a04e}.age{--c:#5b9be0}.val{--c:#b9c2b5}
+.arcos{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.arcos path{fill:none;stroke-width:2;stroke-dasharray:5 7;opacity:.45;transition:opacity .3s,stroke-width .3s}
+.arcos path.on{opacity:1;stroke-width:3;stroke-dasharray:none}
+.ficha{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.12),0 0 24px 6px rgba(91,155,224,.55);z-index:2;pointer-events:none;left:0;top:0}
+.detalle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:118px;background:#14171c;border:1px solid var(--line);border-radius:24px;padding:clamp(22px,3vw,34px)}
+.detalle h3{font-size:clamp(24px,2.6vw,32px);margin-bottom:10px}
+.detalle .ej{border-left:2px solid var(--nar);padding-left:16px;color:var(--sub)}
+.detalle .ej q{display:block;color:var(--ink);font-family:"Inter Tight",sans-serif;font-size:19px;line-height:1.3;margin-top:4px;quotes:"«" "»"}
+.seg{display:inline-flex;background:#14171c;border:1px solid var(--line);border-radius:99px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:9px 16px;border-radius:99px;cursor:pointer;font-size:15px;color:var(--sub);min-height:40px}
+.seg button.on{background:#f3f3f1;color:#0b0d10;font-weight:600}
+.plan{display:none;margin-top:8px}
+.plan ol{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.plan li{background:#14171c;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px}
+.plan li.tarde{border-color:#e06a64;color:#ffb3ae}
+.plan .flecha{color:var(--sub)}
+.flujo.verplan .rail,.flujo.verplan .arcos,.flujo.verplan .ficha,.flujo.verplan .detalle{display:none}
+.flujo.verplan .plan{display:block}
+/* explorador */
+.explora{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}
+.visor{position:relative;height:min(72vh,680px);min-height:420px;border-radius:28px;overflow:hidden;background:radial-gradient(120% 100% at 50% 30%,#1d2128,#0d0f13 70%);border:1px solid var(--line)}
+.visor canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.visor canvas:active{cursor:grabbing}
+.visor .ayuda{position:absolute;left:16px;bottom:14px;font-size:13px;color:var(--sub);pointer-events:none}
+.panel{display:grid;gap:18px;align-content:start}
+.panel h3{font-size:15px;font-weight:600;margin-bottom:8px;letter-spacing:0;font-family:Inter,sans-serif;color:var(--sub)}
+.panel .seg{display:flex}
+.panel .seg button{flex:1;padding:9px 6px;font-size:14px}
+.toggles{display:grid;gap:6px}
+.toggles button{display:flex;align-items:center;gap:10px;background:#14171c;border:1px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer;min-height:44px;text-align:left;font-size:15px}
+.toggles button i{width:14px;height:14px;border-radius:4px;flex:none}
+.toggles button em{margin-left:auto;font-style:normal;color:var(--sub);font-size:13px}
+.toggles button.off{opacity:.45}
+.toggles button.off i{background:transparent!important;border:1.5px solid #666}
+.accion{width:100%;border:0;border-radius:14px;padding:13px;background:var(--azul);color:#06121f;font-weight:600;cursor:pointer;min-height:46px}
+.lectura{font-size:14px;color:var(--sub);background:#14171c;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.lectura b{color:var(--ink)}
+/* fotos */
+.galeria{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+.galeria figure{flex:0 0 min(80%,760px);scroll-snap-align:start;margin:0}
+.galeria img{border-radius:22px;aspect-ratio:16/9;object-fit:cover;width:100%}
+.galeria figcaption{font-size:14px;color:var(--sub);margin-top:10px}
+.flechas{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.flechas button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;font-size:20px;cursor:pointer}
+/* tabla */
+.selp{margin-bottom:18px}
+.selp .seg{background:var(--panel);border-color:var(--line)}
+.selp .seg button{color:var(--sub)}
+.selp .seg button.on{background:var(--claro-ink);color:#fff}
+.tabla-w{overflow-x:auto;border-radius:20px;border:1px solid var(--line);background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:13px 14px;vertical-align:top;border-bottom:1px solid var(--line);transition:background .3s,color .3s}
+thead th{font-weight:600;background:var(--panel);font-size:14px}
+tbody th{font-weight:600}
+tr:last-child td,tr:last-child th{border-bottom:0}
+td.dim{color:#a9adb2}
+td.sel,th.sel{background:#eaf1fa}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.si{background:#dce8f6;color:#1f5a9a}.cal{background:#edf2f8;color:#2f6fb5}.pend{background:#f8e7d4;color:#9c5216}
+.ley{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px;font-size:14px;color:var(--sub)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{background:var(--panel);border-radius:24px;padding:clamp(22px,2.6vw,32px)}
+.osc .card{background:#14171c;border:1px solid var(--line)}
+.card h3{font-size:22px;font-weight:600;margin-bottom:12px;line-height:1.2}
+.barras{display:grid;gap:12px}
+.barra{display:grid;grid-template-columns:6.5em minmax(0,1fr) 5.5em;gap:12px;align-items:center;font-size:15px}
+.barra .t{height:28px;border-radius:8px;background:var(--claro-line);overflow:hidden}
+.barra .t i{display:block;height:100%;background:#8d9197;border-radius:8px;width:0;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.barra.p4 .t i{background:#2f6fb5}
+.barra .v{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dato{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:11px 0;font-size:15.5px}
+.dato span:last-child{text-align:right}
+.dato .chip{align-self:center;flex:none}
+code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.86em;background:rgba(127,127,127,.14);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.prompt{display:grid;grid-template-columns:6em minmax(0,1.4fr) minmax(0,1fr);gap:18px;padding:17px 0;border-top:1px solid var(--line)}
+.prompt q{font-family:"Inter Tight",sans-serif;font-size:19px;font-weight:500;line-height:1.3;quotes:"«" "»"}
+.prompt .et{font-weight:600;color:var(--nar);font-size:15px}
+.prompt .ef{color:var(--sub);font-size:15px}
+.vs ul{margin:12px 0 0;padding-left:20px;display:grid;gap:8px;color:#c9ccd1}
+.cita{font-family:"Inter Tight",sans-serif;font-size:clamp(30px,4.4vw,54px);font-weight:600;letter-spacing:-.02em;line-height:1.08;max-width:20ch;text-wrap:balance}
+.video{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:16/9;max-width:1000px;margin:36px auto 0}
+.video img{width:100%;height:100%;object-fit:cover;filter:brightness(.5)}
+.video .play{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;text-align:center;padding:16px}
+.video .bt{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;margin-inline:auto}
+.video .bt::after{content:"";border-left:26px solid #000;border-top:16px solid transparent;border-bottom:16px solid transparent;margin-left:7px}
+footer{padding:36px max(5vw,16px);font-size:14px;color:var(--sub);border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between}
+.rv{transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+html.js .rv:not(.in){opacity:0;transform:translateY(26px)}
+/* captura estática para el PDF */
+html.captura .escenario{display:none}
+html.captura .pasos{margin-top:0}
+html.captura .paso{min-height:900px;height:900px;position:relative;overflow:hidden;padding-block:0}
+html.captura .paso>img.foto3d{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+html.captura .paso>*:not(img){position:relative;z-index:1}
+html.captura .paso{background:#0b0d10}
+html.captura .hero{padding-top:150px}
+html.captura .top{display:none}
+@media (max-width:1000px){
+.rail{grid-template-columns:minmax(0,1fr);gap:10px;padding-right:70px}
+.nodo{min-height:0}
+.detalle{margin-top:24px;grid-template-columns:minmax(0,1fr)}
+.explora{grid-template-columns:minmax(0,1fr)}
+.prompt{grid-template-columns:minmax(0,1fr);gap:4px}}
+@media (max-width:760px){
+.head,.grid2,.grid3{grid-template-columns:minmax(0,1fr)}
+.paso{align-items:flex-end;padding:8vh 14px 6vh;min-height:110vh}
+.paso .tj{width:100%;padding:20px}
+.hero{align-items:flex-start;padding-top:12vh}
+.capnav{display:none}
+.barra{grid-template-columns:5em minmax(0,1fr) 4.8em}}
+@media (max-width:600px){
+body{font-size:16px}table{font-size:13px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack th,.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 12px;text-align:right}.stack td::before{content:attr(data-l);color:var(--sub);text-align:left;flex:none;max-width:45%}}
+@media (prefers-reduced-motion:reduce){html.js .rv:not(.in){opacity:1;transform:none}.pista i::after{animation:none}}
+</style>
+<script>
+if(location.search.indexOf('captura')>=0)document.documentElement.classList.add('captura');
+else document.documentElement.classList.add('js');
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+
+<nav class="top" aria-label="Secciones"><div class="scroll">
+<a class="marca" href="#historia">Puente P4</a>
+<a href="#historia">El puente</a><a href="#flujo">Flujo agéntico</a><a href="#explora">Explóralo</a><a href="#real">El objeto real</a><a href="#evaluacion">Evaluación</a><a href="#documentacion">Documentación</a><a href="#reflexion">Reflexión</a><a href="#video">Video</a>
+</div></nav>
+
+<section class="historia" id="historia" aria-label="El puente pieza por pieza">
+<div class="escenario">
+<canvas id="c3d" aria-label="Modelo 3D del puente P4"></canvas>
+<div class="etq" id="etq"></div>
+<div class="carga" id="carga"><b id="cargaNum">0 %</b>Cargando los modelos 3D</div>
+<div class="capnav" id="capnav"></div>
+<div class="prog" id="prog"></div>
+</div>
+<div class="pasos" id="pasos">
+
+<div class="paso hero" data-cap="Inicio"><div class="titulo">
+<p class="kick">UAI · MID · Entrega final · Diciembre 2026</p>
+<h1>Puente P4</h1>
+<p class="lead">Un puente peatonal modular que se imprime en <b>una sola cama</b>, se arma <b>a mano</b> y se diseñó junto a <b>un agente</b>.</p>
+<div class="chips"><span>Luz 300 mm · escala 1:33</span><span>49 piezas</span><span>≈ 283 g de PLA</span><span>1,50 m libres</span></div>
+<p class="pista"><i></i>Baja para desarmarlo</p>
+</div></div>
+
+<div class="paso"><div class="tj">
+<span class="tag">El reto</span><h2>Un puente temporal que cualquiera pueda imprimir y armar</h2>
+<p>Un agente recibe la luz, la carga, el material y las restricciones de impresión, y propone una configuración modular <b>verificable</b>. Prototipo académico: no es un puente certificado.</p>
+<div class="dl"><div><span>Ancho libre real</span><span>1,50 m</span></div><div><span>Escala del modelo</span><span>1:33</span></div><div><span>Carga de diseño</span><span>20 kg × FS 3</span></div><div><span>Impresora</span><span>Bambu Lab H2S</span></div><div><span>Material</span><span>PLA, relleno 100 %</span></div></div>
+</div></div>
+
+<div class="paso" data-cap="Módulos"><div class="tj">
+<span class="tag">Modularidad</span><h2>Cinco módulos iguales</h2>
+<p>La cercha se repite cinco veces. Cada módulo mide <b>60 mm</b> y se une al siguiente con una junta por capas, como un puente Bailey.</p>
+<p>Si un módulo falla, se reimprime solo ese.</p>
+</div></div>
+
+<div class="paso" data-cap="Piezas"><div class="tj">
+<span class="tag">Despiece</span><h2>49 piezas. Ninguna sobra.</h2>
+<p>Cada pieza calza y cumple una función estructural. Ese criterio lo puso la persona en una ronda del P2, no el agente.</p>
+<div class="cifras"><div><strong>10</strong><span>paneles</span></div><div><strong>6</strong><span>marcos en U</span></div><div><strong>5</strong><span>tablas</span></div><div><strong>24</strong><span>pasadores</span></div><div><strong>4</strong><span>soportes</span></div></div>
+</div></div>
+
+<div class="paso"><div class="tj">
+<span class="tag" style="color:#5b9be0">Pieza 1 de 5</span><h2>Cerchas en X</h2>
+<p><b>10 paneles</b> de 3 capas de 3 mm. En cada junta uno trae la lengüeta y el otro la horquilla: las capas se intercalan sin superponerse.</p>
+<div class="cifras"><div><strong>5,5 mm</strong><span>ancho de barra</span></div><div><strong>52 mm</strong><span>altura</span></div></div>
+</div></div>
+
+<div class="paso"><div class="tj">
+<span class="tag" style="color:#e8a04e">Pieza 2 de 5</span><h2>Marcos en U</h2>
+<p><b>6 marcos.</b> La viga de piso cuelga de los mismos pasadores de la junta y amarra las dos cerchas. No hay piezas que queden "volando".</p>
+</div></div>
+
+<div class="paso"><div class="tj">
+<span class="tag" style="color:#b9c2b5">Pieza 3 de 5</span><h2>Tablas con click</h2>
+<p><b>5 tablas.</b> Dos topes las ubican y cuatro ganchos se trancan bajo las vigas. Se imprimen boca abajo, sin soportes de impresión.</p>
+<div class="cifras"><div><strong>1,50 m</strong><span>ancho libre real</span></div><div><strong>0,15 mm</strong><span>holgura del click</span></div></div>
+</div></div>
+
+<div class="paso"><div class="tj">
+<span class="tag" style="color:#e06a64">Pieza 4 de 5</span><h2>24 pasadores de bayoneta</h2>
+<p><b>Ø 6 mm</b>, dos por junta y por lado. Los 8 de las esquinas son más largos porque también atraviesan el soporte.</p>
+</div></div>
+
+<div class="paso"><div class="tj">
+<span class="tag" style="color:#e8a04e">Pieza 5 de 5</span><h2>4 soportes triangulares</h2>
+<p>El único apoyo del puente: una placa en los pasadores del extremo, una cartela calada y un pie. Siguen la referencia que acordó la persona.</p>
+</div></div>
+
+<div class="paso" data-cap="Bayoneta"><div class="tj">
+<span class="tag">Armado · paso 1</span><h2>Entra con la aleta vertical</h2>
+<p>Las dos orejitas del pasador pasan por las ranuras del agujero. Nada se dobla: no depende de que el plástico flexione.</p>
+</div></div>
+
+<div class="paso"><div class="tj">
+<span class="tag">Armado · paso 2</span><h2>Hasta la cabeza</h2>
+<p>Se empuja hasta que la cabeza toca la placa. Las orejitas quedan detrás de la última capa.</p>
+</div></div>
+
+<div class="paso"><div class="tj">
+<span class="tag">Armado · paso 3</span><h2>Un cuarto de vuelta. Trabado.</h2>
+<p>Al girarlo, las orejitas quedan cruzadas detrás de la placa. En el P4 la holgura subió de <b>0,25 a 0,7 mm</b>, porque las placas impresas salen más gruesas que el modelo.</p>
+<div class="cifras"><div><strong>0 mm³</strong><span>choques, trabados y girados</span></div><div><strong>3,0 × 2,0</strong><span>orejitas (mm)</span></div></div>
+</div></div>
+
+<div class="paso"><div class="tj">
+<span class="tag">Armado · paso 4</span><h2>Las tablas van al final</h2>
+<p>Con las cerchas, los marcos y los soportes armados, las tablas se bajan sobre las vigas…</p>
+</div></div>
+
+<div class="paso"><div class="tj">
+<span class="tag">Armado · paso 5</span><h2>…y hacen click</h2>
+<p>Se aprietan hacia abajo hasta que los ganchos se trancan. El puente queda armado sin herramientas.</p>
+</div></div>
+
+<div class="paso" data-cap="Una cama"><div class="tj">
+<span class="tag">Impresión</span><h2>Todo el puente cabe en una sola cama</h2>
+<p>Las 49 piezas se ordenan solas en la cama de <b>340 × 320 mm</b> de la Bambu Lab H2S. Marcos y soportes se imprimen de pie, para que la fibra siga la carga y no trabaje en Z.</p>
+<div class="cifras"><div><strong>49</strong><span>piezas</span></div><div><strong>≈ 283 g</strong><span>PLA, estimado</span></div><div><strong>4,2–6,3 h</strong><span>tiempo estimado</span></div></div>
+</div></div>
+
+<div class="paso" data-cap="Evolución"><div class="tj">
+<span class="tag">Evolución · línea base, digital</span><h2>El agente solo: correcto en números, imposible de imprimir</h2>
+<p>Flujo automático completo, variante <code>pla100_h110</code>. En el cálculo aguantaba ≈ 340 kg, pero pedía 11 camas.</p>
+<div class="cifras"><div><strong>11</strong><span>camas H2S</span></div><div><strong>≈ 1,9 kg</strong><span>PLA</span></div><div><strong>1,20 m</strong><span>ancho</span></div></div>
+<div class="cambio"><p><b>Aprendimos:</b> el agente optimiza lo que se le mide. Faltaban la modularidad, una sola cama y el armado.</p></div>
+</div></div>
+
+<div class="paso"><div class="tj">
+<span class="tag">Evolución · P1, impreso y ensayado</span><h2>5 módulos en una cama. Aguantó 20 kg.</h2>
+<div class="fotos"><img src="img/p1_ensayo.jpg" alt="P1 cargado con un disco de 20 kg entre dos sillas"><img src="img/p1_rotura.jpg" alt="P1 roto en la orejeta del cordón superior"></div>
+<div class="cambio"><p><b>Cambió:</b> de 1 m y 11 camas a 85 piezas en una H2S, con chavetas.</p><p><b>Resultado:</b> sostuvo 20 kg. Una rodilla al centro lo rompió en la orejeta superior (previsto ≈ 25,5 kg). Armado difícil.</p></div>
+</div></div>
+
+<div class="paso"><div class="tj">
+<span class="tag">Evolución · P2, impreso, no se pudo armar</span><h2>Juntas por capas y ancho real</h2>
+<div class="fotos una"><img src="img/p2_foto.jpg" alt="P2 impreso en gris" style="object-fit:contain;background:#fff"></div>
+<div class="cambio"><p><b>Cambió:</b> juntas Bailey con 2 pasadores, marcos en U, 1,50 m libres, sin chavetas. 45 piezas en una X1C.</p><p><b>Falló:</b> sin tope, los pasadores lisos se caían. No se pudo probar.</p></div>
+</div></div>
+
+<div class="paso"><div class="tj">
+<span class="tag">Evolución · P3, impreso, sin ensayar</span><h2>Lo mejor del P1 y del P2</h2>
+<div class="cambio"><p><b>Cambió:</b> tamaño del P1 en una H2S, juntas del P2, soportes en las 4 esquinas, tablas con click y pasador de bayoneta.</p><p><b>Por qué:</b> la persona pidió un tope «que se inserte de cierta manera» y soportes como la referencia.</p></div>
+</div></div>
+
+<div class="paso"><div class="tj">
+<span class="tag" style="color:#5b9be0">Evolución · P4, final</span><h2>La bayoneta, ajustada a la impresión real</h2>
+<div class="fotos una"><img src="img/p4_foto_frente.jpg" alt="P4 impreso y armado"></div>
+<div class="cambio"><p><b>Cambió:</b> holgura 0,25 → 0,7 mm, orejitas 3,0 × 2,0 mm y ranuras +0,5 mm por lado.</p><p><b>Estado:</b> impreso y armado. Falta la prueba de carga.</p></div>
+</div></div>
+
+</div>
+</section>
+
+<section id="flujo" class="band" aria-label="Flujo agéntico">
+<div class="wrap">
+<div class="head">
+<h2 class="h2 rv">El flujo agéntico: dos ciclos, con la persona adentro</h2>
+<div class="rv"><p class="lead">El agente formula; tres validadores deciden. Toca una estación para ver qué pasa ahí.</p>
+<div class="seg" style="margin-top:20px" id="segFlujo"><button type="button" class="on" data-v="real">Flujo que funcionó</button><button type="button" data-v="plan">Plan original</button></div></div>
+</div>
+<div class="flujo rv" id="flujoBox">
+<div class="rail" id="rail"></div>
+<svg class="arcos" id="arcos"></svg>
+<div class="ficha" id="ficha"></div>
+<div class="detalle" id="detalle"></div>
+<div class="plan">
+<ol><li>Leer parámetros</li><li class="flecha">→</li><li>Especificación JSON</li><li class="flecha">→</li><li>Validar entradas</li><li class="flecha">→</li><li>Optimizar cercha</li><li class="flecha">→</li><li>Racionalizar módulos</li><li class="flecha">→</li><li>Verificar fuerzas y flecha</li><li class="flecha">→</li><li>Exportar a Rhino</li><li class="flecha">→</li><li class="tarde">La persona recién ve el puente aquí</li></ol>
+<p class="lead" style="max-width:60ch">Sirvió para la línea base y el P1. Desde el P2 optimizaba solo lo que medía y entregaba diseños masivos. La estética, el tamaño, las uniones y el armado no estaban en «¿cumple?». Por eso pasamos a rondas.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="explora" class="band" style="padding-top:0" aria-label="Explora el modelo">
+<div class="wrap">
+<div class="head">
+<h2 class="h2 rv">Explóralo tú</h2>
+<p class="lead rv">Gíralo, acércalo y desármalo. Son los mismos modelos con que se diseñó cada prototipo.</p>
+</div>
+<div class="explora">
+<div class="visor"><canvas id="c3e" aria-label="Visor 3D interactivo"></canvas><p class="ayuda">Arrastra para girar · rueda o pellizco para acercar</p></div>
+<div class="panel">
+<div><h3>Prototipo</h3><div class="seg" id="eVer"><button type="button" data-v="base">Base</button><button type="button" data-v="p1">P1</button><button type="button" data-v="p2">P2</button><button type="button" data-v="p3">P3</button><button type="button" class="on" data-v="p4">P4</button></div></div>
+<div><h3>Vista</h3><div class="seg" id="eModo"><button type="button" class="on" data-v="armado">Armado</button><button type="button" data-v="explotado">Despiece</button><button type="button" data-v="cama">Cama</button></div></div>
+<div><h3>Piezas del P4</h3><div class="toggles" id="eGr"></div></div>
+<button type="button" class="accion" id="eGiro">Girar los pasadores</button>
+<p class="lectura" id="eLect"></p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="real" class="band claro" aria-label="El objeto real">
+<div class="wrap">
+<div class="head">
+<h2 class="h2 rv">Del modelo al objeto: el P4 impreso y armado</h2>
+<p class="lead rv">PLA blanco, relleno 100 %, una cama de la H2S. Se presenta en sala junto al P1, P2 y P3.</p>
+</div>
+<div class="galeria rv" id="gal">
+<figure><img src="img/p4_foto_alto.jpg" alt="P4 impreso visto desde un costado alto" loading="lazy"><figcaption>Las dos cerchas con sus 24 pasadores puestos.</figcaption></figure>
+<figure><img src="img/p4_foto_frente.jpg" alt="P4 impreso de frente" loading="lazy"><figcaption>De frente: las X y las juntas por capas.</figcaption></figure>
+<figure><img src="img/p4_foto_lateral.jpg" alt="P4 desde arriba" loading="lazy"><figcaption>Desde arriba: las 5 tablas entre las cerchas.</figcaption></figure>
+<figure><img src="img/p4_foto_elev.jpg" alt="P4 en elevación" loading="lazy"><figcaption>En elevación: apoyado solo en los 4 soportes.</figcaption></figure>
+<figure><img src="img/p4_foto_b.jpg" alt="P4 en perspectiva" loading="lazy"><figcaption>Los marcos en U cuelgan bajo cada junta.</figcaption></figure>
+</div>
+<div class="flechas"><button type="button" id="ant" aria-label="Foto anterior">‹</button><button type="button" id="sig" aria-label="Foto siguiente">›</button></div>
+</div>
+</section>
+
+<section id="evaluacion" class="band claro" style="padding-top:0" aria-label="Tabla de evaluación">
+<div class="wrap">
+<div class="head">
+<h2 class="h2 rv">Evaluación: el P4 cumple el diseño; falta la prueba de carga</h2>
+<p class="lead rv">Línea base contra todas las iteraciones. Ningún valor se inventó: lo que no se ha medido dice <b>pendiente</b>. Elige un prototipo para resaltarlo.</p>
+</div>
+<div class="selp rv"><div class="seg" id="selP"><button type="button" data-c="1">Línea base</button><button type="button" data-c="2">P1</button><button type="button" data-c="3">P2</button><button type="button" data-c="4">P3</button><button type="button" class="on" data-c="5">P4</button></div></div>
+<div class="tabla-w rv">
+<table class="stack" id="tabla">
+<thead><tr><th>Criterio</th><th>Meta</th><th>Línea base</th><th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>¿Cumple P4?</th></tr></thead>
+<tbody>
+<tr><th>Resistencia</th><td data-l="Meta">Falla ≥ 60 kg al centro (20 kg × 3)</td><td data-l="Línea base">≈ 340 kg *</td><td data-l="P1">Medido: 20 kg sin romper; previsto 25,5 kg</td><td data-l="P2">≈ 61 kg, sin prueba</td><td data-l="P3">≈ 70 kg, sin prueba</td><td data-l="P4">≈ 70 kg estimado</td><td data-l="¿Cumple P4?"><span class="chip cal">Sí en cálculo</span></td></tr>
+<tr><th>Rigidez</th><td data-l="Meta">Flecha ≤ L/300 (1,00 mm)</td><td data-l="Línea base">1,36 mm</td><td data-l="P1">Visible con 20 kg</td><td data-l="P2">0,31 mm</td><td data-l="P3">0,38 mm</td><td data-l="P4">0,38 mm estimado</td><td data-l="¿Cumple P4?"><span class="chip cal">Sí en cálculo</span></td></tr>
+<tr><th>Una cama</th><td data-l="Meta">Todo en una impresión</td><td data-l="Línea base">11 camas</td><td data-l="P1">85 piezas, 1 H2S</td><td data-l="P2">45 piezas, 1 X1C</td><td data-l="P3">49 piezas, 1 H2S</td><td data-l="P4">49 piezas, 1 H2S</td><td data-l="¿Cumple P4?"><span class="chip si">Sí</span></td></tr>
+<tr><th>Material</th><td data-l="Meta">Liviano, un día de impresión</td><td data-l="Línea base">≈ 1,9 kg</td><td data-l="P1">363 g; 5,4–8,1 h</td><td data-l="P2">≈ 181 g</td><td data-l="P3">≈ 284 g</td><td data-l="P4">≈ 283 g; 4,2–6,3 h</td><td data-l="¿Cumple P4?"><span class="chip cal">Sí en cálculo</span></td></tr>
+<tr><th>Armado</th><td data-l="Meta">A mano, no se desarma solo</td><td data-l="Línea base">No se evaluaba</td><td data-l="P1">Difícil (chavetas)</td><td data-l="P2">Pasadores se caían</td><td data-l="P3">Holgura justa</td><td data-l="P4">Impreso y armado</td><td data-l="¿Cumple P4?"><span class="chip si">Sí</span></td></tr>
+<tr><th>Uso real</th><td data-l="Meta">Ancho libre ≥ 1,50 m</td><td data-l="Línea base">1,20 m</td><td data-l="P1">1,30 m</td><td data-l="P2">1,50 m</td><td data-l="P3">1,50 m</td><td data-l="P4">1,50 m, tablas con click</td><td data-l="¿Cumple P4?"><span class="chip si">Sí</span></td></tr>
+<tr><th>Apoyo</th><td data-l="Meta">Definido, solo en extremos</td><td data-l="Línea base">Zapatas</td><td data-l="P1">Sin pieza de apoyo</td><td data-l="P2">Marcos extremos</td><td data-l="P3">4 soportes</td><td data-l="P4">4 soportes triangulares</td><td data-l="¿Cumple P4?"><span class="chip si">Sí</span></td></tr>
+<tr><th>Trazabilidad</th><td data-l="Meta">Cada decisión registrada</td><td data-l="Línea base">6 ADR</td><td data-l="P1">ADR-007 y ensayo</td><td data-l="P2">13 rondas</td><td data-l="P3">2 rondas</td><td data-l="P4">Código y README</td><td data-l="¿Cumple P4?"><span class="chip si">Sí</span></td></tr>
+<tr><th>Prueba física</th><td data-l="Meta">Error predicho/medido conocido</td><td data-l="Línea base">0,32 (ensayo 1)</td><td data-l="P1">≥ 0,78</td><td data-l="P2">No medible</td><td data-l="P3">No medible</td><td data-l="P4">Carga de falla y flecha con 20 kg</td><td data-l="¿Cumple P4?"><span class="chip pend">Pendiente</span></td></tr>
+</tbody>
+</table>
+</div>
+<div class="ley rv"><span><span class="chip si">Sí</span> se cumple en el objeto</span><span><span class="chip cal">Sí en cálculo</span> estimado con fórmulas simples</span><span><span class="chip pend">Pendiente</span> se mide en la prueba del P4</span><span>* Línea base calculada para 100 kg en las uniones.</span></div>
+<div class="grid2" style="margin-top:clamp(36px,5vw,60px)">
+<div class="card rv"><h3>Masa por prototipo: de 1,9 kg a 283 g</h3><p class="small" style="margin-bottom:16px">Gramos de PLA, estimados por el código.</p><div class="barras" id="barras"></div></div>
+<div class="card rv"><h3>Lo que falta medir en el P4</h3>
+<div class="dato"><span>Masa en balanza y tiempo real de impresión</span><span class="chip pend">Pendiente</span></div>
+<div class="dato"><span>Si algún pasador se suelta al manipularlo</span><span class="chip pend">Pendiente</span></div>
+<div class="dato"><span>Flecha con 20 kg al centro</span><span class="chip pend">Pendiente</span></div>
+<div class="dato"><span>Carga de falla y dónde falla (previsto: el pasador, ≈ 70 kg)</span><span class="chip pend">Pendiente</span></div>
+<p class="small" style="margin-top:12px">La resistencia del P2 al P4 se estimó con EN 1993-1-8 (pasadores) y Engesser (pandeo lateral). No pasó por el pórtico 3D del motor.</p></div>
+</div>
+</div>
+</section>
+
+<section id="documentacion" class="band claro" style="padding-top:0" aria-label="Documentación">
+<div class="wrap">
+<div class="head">
+<h2 class="h2 rv">Documentación: cada prototipo se rehace desde el código</h2>
+<p class="lead rv">El README explica el flujo, los prompts, las herramientas y la configuración. Los STL se exportan desde Rhino: <b>Bake</b> en la salida <code>impresion</code> y luego <b>Export</b>.</p>
+</div>
+<div class="grid2">
+<div class="card rv"><h3>Archivos por prototipo</h3>
+<div class="dato"><span>Línea base</span><span><code>puente_agente/</code> + <code>specs/maqueta_pla_100kg.json</code></span></div>
+<div class="dato"><span>P1</span><span>Motor, variante <code>mod_n5_L70_h40</code></span></div>
+<div class="dato"><span>P2</span><span><code>grasshopper/puente_idea.py</code></span></div>
+<div class="dato"><span>P3</span><span><code>grasshopper/puente_p3.py</code></span></div>
+<div class="dato"><span>P4</span><span><code>grasshopper/puente_p4.py</code> + <code>crear_p4_gh.py</code></span></div>
+<div class="dato"><span>Informes</span><span><code>README.md</code>, <code>tabla_evaluacion_final.md</code>, <code>STATUS.md</code>, ADR</span></div></div>
+<div class="card rv"><h3>Herramientas y configuración</h3>
+<div class="dato"><span>Agente</span><span>Claude Code, conectado a Rhino por MCP</span></div>
+<div class="dato"><span>Modelo paramétrico</span><span>Rhino 8 + Grasshopper (GhPython)</span></div>
+<div class="dato"><span>Cálculo</span><span>Python 3.14: numpy, scipy (HiGHS), trimesh, shapely, manifold3d</span></div>
+<div class="dato"><span>Verificación</span><span>Visor propio y <code>revisar_pasadores.py</code></span></div>
+<div class="dato"><span>Impresión</span><span>Bambu Studio + H2S, PLA, relleno 100 %</span></div>
+<div class="dato"><span>Sliders del P4</span><span>5 × 60 mm, altura 52, barra 5,5, pasador Ø 6, holguras 0,7 / 0,5</span></div></div>
+</div>
+<h3 class="rv" style="margin:clamp(40px,5vw,60px) 0 6px;font-size:clamp(26px,3vw,34px)">Los prompts que movieron el diseño</h3>
+<p class="sub rv" style="margin-bottom:16px">Palabras de la persona, resumidas con fidelidad, y lo que cambiaron.</p>
+<div class="rv" id="prompts"></div>
+</div>
+</section>
+
+<section id="reflexion" class="band osc" aria-label="Reflexión crítica">
+<div class="wrap">
+<p class="cita rv">El agente acelera el trabajo. El criterio sigue siendo nuestro.</p>
+<div class="grid2 vs" style="margin-top:clamp(36px,5vw,60px)">
+<div class="card rv"><h3 style="color:var(--nar)">Decidimos nosotros</h3><ul>
+<li>Una sola cama y el armado por sobre la carga máxima.</li>
+<li>Dejar el flujo automático y trabajar por rondas.</li>
+<li>Ancho libre de 1,50 m: «una persona tiene que pasar cómoda».</li>
+<li>Soportes en las esquinas, como la referencia acordada.</li>
+<li>Pedir un tope para el pasador y elegir el P4 como final.</li></ul></div>
+<div class="card rv"><h3 style="color:var(--azul)">Hizo el agente</h3><ul>
+<li>Escribir y corregir todo el código de geometría.</li>
+<li>Optimizar la cercha y estimar fuerzas, flecha y pandeo.</li>
+<li>Revisar choques, holguras y la cama en segundos.</li>
+<li>Proponer la bayoneta y ajustar sus holguras.</li>
+<li>Avisar lo que no podía verificar.</li></ul></div>
+</div>
+<div class="grid3" style="margin-top:20px">
+<div class="card rv"><h3>Aprendizajes</h3><p class="sub">Lo que falla está en las uniones y en la impresión real, no en el cálculo de barras. Hay que imprimir antes de confiar en un número.</p></div>
+<div class="card rv"><h3>Límites del agente</h3><p class="sub">No ve la pantalla de Rhino ni el objeto: depende de un visor propio y de lo que la persona le cuenta. Sin criterios humanos optimiza lo medible y entrega diseños masivos.</p></div>
+<div class="card rv"><h3>Próximos pasos</h3><p class="sub">Cargar el P4 al centro y medir flecha y falla. Comparar con los 70 kg previstos. Probar PETG para humedad y una probeta de holguras.</p></div>
+</div>
+</div>
+</section>
+
+<section id="video" class="band" style="padding-top:0" aria-label="Video">
+<div class="wrap" style="text-align:center">
+<h2 class="h2 rv">Míralo funcionar</h2>
+<p class="lead rv" style="margin-inline:auto">El video muestra el P4 armado y cargado, y recorre el flujo agéntico del input al objeto impreso.</p>
+<div class="video rv"><img src="img/p4_foto_lateral.jpg" alt="" loading="lazy"><div class="play"><div class="bt"></div><p style="color:#fff;font-weight:600">Video de la demo</p><p style="color:#ddd;font-size:14px">Enlace junto a la entrega en la plataforma.</p></div></div>
+</div>
+</section>
+
+<div class="video rv"><iframe src="https://www.youtube.com/embed/Jg9662238UI" title="Video de la demo del Puente P4" style="width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>
+<script>
+{
+/* ---------- contenido HTML sin 3D ---------- */
+const masas=[["Línea base",1900],["P1",363],["P2",181],["P3",284],["P4",283]];
+const mx=Math.max(...masas.map(m=>m[1]));
+const bar=document.getElementById('barras');
+bar.innerHTML=masas.map(([n,g])=>`<div class="barra${n==='P4'?' p4':''}"><span>${n}</span><div class="t"><i data-w="${(g/mx*100).toFixed(1)}"></i></div><span class="v">${g.toLocaleString('es-CL')} g</span></div>`).join('');
+const prompts=[["Método","Muéstrame un código de Grasshopper… no crear todo el proceso tú solo, yo te voy diciendo","Del flujo automático a rondas en Rhino"],["P2","La baranda está volando… todo tiene que calzar y cumplir una función estructural","Marco en U triangulado"],["P2","La pasarela no da espacio para que alguien pase","Ancho libre de 1,50 m"],["P2 → P3","Las uniones quedan demasiado justas y se caen… tener un tope","Pasador con tope"],["P3","Mezcla la base de la primera iteración con la segunda… tiene que caber todo en una H2S","Tamaño del P1, juntas del P2 y tablas con click"],["P3","Basarte en los ejemplos y no explorar fuera de lo acordado","Soportes triangulares en las esquinas"],["P3","Un tope que se inserte de cierta manera","Pasador de bayoneta de 1/4 de vuelta"],["P4","Está impreso pero no lo tengo… sacar el modelo final","Bayoneta corregida con más holgura"]];
+document.getElementById('prompts').innerHTML=prompts.map(([e,q,f])=>`<div class="prompt"><span class="et">${e}</span><q>${q}</q><span class="ef">${f}</span></div>`).join('');
+/* aparición */
+const rvs=document.querySelectorAll('.rv');
+const verBarras=()=>bar.querySelectorAll('i').forEach(i=>i.style.width=i.dataset.w+'%');
+if(document.documentElement.classList.contains('js')&&'IntersectionObserver' in window){
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');if(e.target.contains(bar))verBarras();io.unobserve(e.target)}},{threshold:.12});
+rvs.forEach(el=>io.observe(el));}else{rvs.forEach(el=>el.classList.add('in'));verBarras()}
+/* tabla: resaltar prototipo */
+const tabla=document.getElementById('tabla');
+const marcar=c=>{for(const r of tabla.rows)[...r.cells].forEach((cell,i)=>{cell.classList.toggle('sel',i===c+1);cell.classList.toggle('dim',i>=2&&i<=6&&i!==c+1&&cell.tagName==='TD')})};
+document.getElementById('selP').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#selP button').forEach(x=>x.classList.toggle('on',x===b));marcar(+b.dataset.c)});
+marcar(5);
+/* galería */
+const gal=document.getElementById('gal');
+const paso=d=>{const f=gal.querySelector('figure');gal.scrollBy({left:d*(f.offsetWidth+16),behavior:'smooth'})};
+document.getElementById('ant').addEventListener('click',()=>paso(-1));
+document.getElementById('sig').addEventListener('click',()=>paso(1));
+/* navegación activa */
+const links=[...document.querySelectorAll('.top a[href^="#"]:not(.marca)')];
+const spy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))},{rootMargin:'-45% 0px -50% 0px'});
+links.forEach(a=>{const s=document.querySelector(a.getAttribute('href'));if(s)spy.observe(s)});
+
+/* ---------- flujo agéntico interactivo ---------- */
+const NODOS=[
+{c:'per',q:'Persona',b:'Intención o corrección',s:'Texto, captura, foto o referencia',t:'La persona dice qué quiere o qué está mal. Puede ser una frase, una captura de Rhino o una imagen de referencia.',ej:'La baranda está volando… todo tiene que calzar'},
+{c:'age',q:'Agente',b:'Interpreta',s:'Solo lo acordado; si falta un dato, pregunta',t:'El agente traduce el pedido a un cambio concreto. No inventa valores ni explora fuera de lo acordado.',ej:'Basarte en los ejemplos y no explorar fuera de lo acordado'},
+{c:'age',q:'Agente',b:'Cambia el código',s:'Python determinista, un archivo por prototipo',t:'Edita puente_pX.py. El mismo archivo corre en Grasshopper y en el visor propio, así lo que se revisa es lo que se imprime.',ej:'Pongo Bake y no se cocinan las planchas'},
+{c:'val',q:'Validador 1 · código',b:'Verifica en el visor',s:'Choques, cama, pasadores, falla estimada',t:'Antes de mostrar nada, el agente revisa choques entre piezas, que todo quepa en la cama, los 24 pasadores trabados y girados, y la falla estimada.',ej:'0 mm³ de choque con los pasadores trabados y girados'},
+{c:'val',q:'Validador 2 · persona',b:'Revisa en Rhino',s:'Forma, uso y estética con sliders',t:'La persona abre la definición de Grasshopper, mueve sliders y decide. Si algo no le gusta, vuelve al inicio: es una ronda.',ej:'La pasarela no da espacio para que alguien pase'},
+{c:'per',q:'Persona',b:'Imprime y arma',s:'Bambu Lab H2S, una cama',t:'Con el diseño aprobado se imprime en una cama y se arma a mano.',ej:'Está impreso el puente… sacar el modelo final'},
+{c:'val',q:'Validador 3 · física',b:'Prueba',s:'Armado y carga al centro',t:'La prueba física manda. Si falla, empieza un prototipo nuevo: el ciclo largo.',ej:'Las uniones quedan demasiado justas y se caen'}];
+const rail=document.getElementById('rail'),arcos=document.getElementById('arcos'),ficha=document.getElementById('ficha'),det=document.getElementById('detalle'),fbox=document.getElementById('flujoBox');
+rail.innerHTML=NODOS.map((n,i)=>`<button type="button" class="nodo ${n.c}" data-i="${i}"><span class="q">${n.q}</span><b>${n.b}</b><small>${n.s}</small></button>`).join('');
+const nodos=[...rail.children];
+let act=0,auto=true,tmr=null;
+const mostrar=i=>{act=i;nodos.forEach((n,j)=>n.classList.toggle('on',j===i));const n=NODOS[i];det.innerHTML=`<div><span class="q" style="font-size:14px;font-weight:600;color:${getComputedStyle(nodos[i]).getPropertyValue('--c')}">${n.q}</span><h3>${n.b}</h3><p class="sub">${n.t}</p></div><div class="ej">Ejemplo real del proyecto<q>${n.ej}</q></div>`};
+const centro=el=>{const a=el.getBoundingClientRect(),b=fbox.getBoundingClientRect();return[a.left-b.left+a.width/2,a.top-b.top+a.height/2,a]};
+let caminos={};
+const dibujarArcos=()=>{const p=nodos.map(centro),h=p[1][0]-p[0][0]>p[1][1]-p[0][1];
+const arco=(a,b,k)=>{const[ax,ay,ra]=p[a],[bx,by,rb]=p[b];if(h){const y=Math.max(ra.height,rb.height)/2;const yy=ay+y+12;return`M${ax} ${yy} C${ax} ${yy+60*k},${bx} ${yy+60*k},${bx} ${yy}`}const x=Math.max(ra.width,rb.width)/2;const xx=ax+x+10;return`M${xx} ${ay} C${xx+36*k} ${ay},${xx+36*k} ${by},${xx} ${by}`};
+caminos={corto:arco(4,0,1),largo:arco(6,0,1.7)};
+arcos.innerHTML=`<path id="aC" d="${caminos.corto}" stroke="#5b9be0"/><path id="aL" d="${caminos.largo}" stroke="#e8a04e"/><text x="${p[2][0]}" y="${h?p[2][1]+p[2][2].height/2+60:0}" fill="#5b9be0" font-size="13" text-anchor="middle" ${h?'':'display="none"'}>Ciclo corto: una ronda (13 solo en el P2)</text><text x="${p[3][0]}" y="${h?p[3][1]+p[3][2].height/2+100:0}" fill="#e8a04e" font-size="13" text-anchor="middle" ${h?'':'display="none"'}>Ciclo largo: un prototipo nuevo, P1 → P4</text>`};
+/* recorrido de la ficha: 0..4, vuelta corta, 0..6, vuelta larga */
+const ruta=[0,1,2,3,4,'C',0,1,2,3,4,5,6,'L'];let ri=0,anim=null;
+const irA=(x,y,ms)=>new Promise(r=>{const x0=parseFloat(ficha.dataset.x||x),y0=parseFloat(ficha.dataset.y||y),t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-(-2*k+2)**2/2;ficha.style.transform=`translate(${x0+(x-x0)*e}px,${y0+(y-y0)*e}px)`;if(k<1)anim=requestAnimationFrame(f);else{ficha.dataset.x=x;ficha.dataset.y=y;r()}};anim=requestAnimationFrame(f)});
+const porArco=(id,ms)=>new Promise(r=>{const pth=document.getElementById(id);if(!pth){r();return}pth.classList.add('on');const L=pth.getTotalLength(),t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms),q=pth.getPointAtLength(L*k);ficha.style.transform=`translate(${q.x}px,${q.y}px)`;if(k<1)anim=requestAnimationFrame(f);else{pth.classList.remove('on');const p=centro(nodos[0]);ficha.dataset.x=p[0];ficha.dataset.y=p[1];r()}};anim=requestAnimationFrame(f)});
+const espera=ms=>new Promise(r=>{tmr=setTimeout(r,ms)});
+let corriendo=false;
+const ciclo=async()=>{if(corriendo)return;corriendo=true;while(auto&&!fbox.classList.contains('verplan')){const s=ruta[ri%ruta.length];ri++;if(s==='C'||s==='L'){await porArco(s==='C'?'aC':'aL',1400);continue}const[x,y]=centro(nodos[s]);await irA(x,y,650);mostrar(s);await espera(1500)}corriendo=false};
+rail.addEventListener('click',e=>{const b=e.target.closest('.nodo');if(!b)return;auto=false;cancelAnimationFrame(anim);clearTimeout(tmr);const i=+b.dataset.i,[x,y]=centro(b);irA(x,y,500);mostrar(i)});
+document.getElementById('segFlujo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#segFlujo button').forEach(x=>x.classList.toggle('on',x===b));fbox.classList.toggle('verplan',b.dataset.v==='plan');if(b.dataset.v==='real'){dibujarArcos();if(auto)ciclo()}});
+const roF=new ResizeObserver(()=>{dibujarArcos();const[x,y]=centro(nodos[act]);ficha.dataset.x=x;ficha.dataset.y=y;ficha.style.transform=`translate(${x}px,${y}px)`});roF.observe(fbox);
+mostrar(0);
+const ioF=new IntersectionObserver(es=>{if(es[0].isIntersecting&&auto)ciclo()},{threshold:.3});ioF.observe(fbox);
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const CAPTURA=document.documentElement.classList.contains('captura');
+const GR=['cerchas','vigas_piso','tablas','pasadores','soportes'];
+const COL={cerchas:0x3F7CC0,vigas_piso:0xD9892B,tablas:0x9aa396,pasadores:0xd04a42,soportes:0xE3A04A};
+const NOM={cerchas:'Cerchas en X',vigas_piso:'Marcos en U',tablas:'Tablas',pasadores:'Pasadores',soportes:'Soportes'};
+const ETQ={cerchas:'10 paneles · 3 capas',vigas_piso:'6 marcos en U',tablas:'5 tablas con click',pasadores:'24 pasadores Ø 6',soportes:'4 soportes'};
+const MARFIL=new THREE.Color(0xf2ede3);
+const VERS={base:{tinte:0x7fb0ff,url:'modelos/base.glb.txt'},p1:{tinte:0xf2ede3,url:'modelos/p1.glb.txt'},p2:{tinte:0x4a4e57,url:'modelos/p2.glb.txt'},p3:{tinte:0xf2ede3,url:'modelos/p3.glb.txt'},p4:{tinte:0xf2ede3,url:'modelos/p4.glb.txt'}};
+const grupoDe=n=>GR.find(g=>n.startsWith(g))||'pasadores';
+const ease=t=>t*t*t*(t*(t*6-15)+10);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+
+/* ---------- carga con progreso ---------- */
+const prog={};const cargaNum=document.getElementById('cargaNum');
+const mostrarProg=()=>{let l=0,t=0;for(const k in prog){l+=prog[k][0];t+=prog[k][1]||prog[k][0]}cargaNum.textContent=t?Math.round(l/t*100)+' %':Math.round(l/1024)+' KB'};
+const loader=new GLTFLoader();
+const cargar=(k,u)=>new Promise((res,rej)=>{const fl=new THREE.FileLoader();fl.load(u,txt=>{prog[k]=[1,1];mostrarProg();const b=atob(txt.trim()),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);loader.parse(a.buffer,'',res,rej)},ev=>{prog[k]=[ev.loaded,ev.total||ev.loaded*1.2];mostrarProg()},rej)});
+const piezasDe=g=>{const out=[];g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(o.isMesh){const geo=o.geometry.clone();geo.applyMatrix4(o.matrixWorld);geo.computeBoundingBox();out.push({nombre:o.name||o.parent?.name||'',geo})}});return out};
+
+let DATOS;
+try{
+const [p4,cama]=await Promise.all([cargar('p4',VERS.p4.url),fetch('modelos/p4_cama.json').then(r=>r.json())]);
+const otros=await Promise.all(['base','p1','p2','p3'].map(k=>cargar(k,VERS[k].url)));
+DATOS={p4:piezasDe(p4),cama,base:piezasDe(otros[0]),p1:piezasDe(otros[1]),p2:piezasDe(otros[2]),p3:piezasDe(otros[3])};
+for(const p of DATOS.p4)p.edges=new THREE.EdgesGeometry(p.geo,32);
+for(const k of ['base','p1','p2','p3'])for(const p of DATOS[k])p.edges=new THREE.EdgesGeometry(p.geo,32);
+document.getElementById('carga').remove();
+}catch(err){document.getElementById('carga').innerHTML='<b>—</b>No se pudo cargar el 3D en este navegador.';console.error(err)}
+
+/* ---------- visor reutilizable ---------- */
+function crearVisor(canvas,{orbit=false}={}){
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:CAPTURA});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(28,1,1,20000);
+scene.add(new THREE.HemisphereLight(0xffffff,0x2a2e35,1.25));
+const sol=new THREE.DirectionalLight(0xffffff,2.4);sol.position.set(-260,520,380);sol.castShadow=true;
+sol.shadow.mapSize.set(2048,2048);Object.assign(sol.shadow.camera,{left:-700,right:700,top:700,bottom:-700,near:10,far:2500});sol.shadow.bias=-0.0004;
+scene.add(sol,sol.target);
+const rel=new THREE.DirectionalLight(0x9fc3ff,.8);rel.position.set(400,200,-500);scene.add(rel);
+const root=new THREE.Group();root.rotation.x=-Math.PI/2;scene.add(root);
+/* P4 */
+const box=new THREE.Box3();DATOS.p4.forEach(p=>box.union(p.geo.boundingBox));
+const C=box.getCenter(new THREE.Vector3()),SZ=box.getSize(new THREE.Vector3());
+const RAD=SZ.length()/2;
+const cerB=new THREE.Box3();DATOS.p4.filter(p=>grupoDe(p.nombre)==='cerchas').forEach(p=>cerB.union(p.geo.boundingBox));
+const Lm=DATOS.cama.Lm;
+const piso=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),new THREE.ShadowMaterial({opacity:.35}));
+piso.rotation.x=-Math.PI/2;piso.position.y=box.min.z-6.2;piso.receiveShadow=true;scene.add(piso);
+const grid=new THREE.GridHelper(3000,100,0x2c323b,0x1c2026);grid.position.y=box.min.z-6.1;grid.material.transparent=true;grid.material.opacity=.55;scene.add(grid);
+/* cama de impresión */
+const oy=DATOS.cama.oy,[bw,bh]=DATOS.cama.cama;
+const placa=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,6),new THREE.MeshStandardMaterial({color:0x4a5260,roughness:.35,metalness:.25,transparent:true,opacity:0}));
+placa.position.set(bw/2,oy+bh/2,-3);placa.receiveShadow=true;root.add(placa);
+const marco=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(bw,bh,6)),new THREE.LineBasicMaterial({color:0x5b9be0,transparent:true,opacity:0}));
+marco.position.copy(placa.position);root.add(marco);
+const camaC=new THREE.Vector3(bw/2,oy+bh/2,0);
+const mats=[];
+const hacer=(p,tinte,ver)=>{const m=new THREE.MeshStandardMaterial({color:tinte,roughness:.52,metalness:0,flatShading:true,transparent:true});
+const mesh=new THREE.Mesh(p.geo,m);mesh.castShadow=true;mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;
+const lm=new THREE.LineBasicMaterial({color:0x000000,transparent:true,opacity:.22});const ln=new THREE.LineSegments(p.edges,lm);mesh.add(ln);
+mats.push(m);return{mesh,m,lm,ver}};
+const P4=DATOS.p4.map(p=>{const o=hacer(p,MARFIL,'p4');const g=grupoDe(p.nombre);const c=p.geo.boundingBox.getCenter(new THREE.Vector3());
+const lado=Math.sign(c.y-C.y)||1,dx=(c.x-C.x)*.35;
+const ex={cerchas:[dx,lado*30,0],pasadores:[dx,lado*78,0],vigas_piso:[dx,0,-42],tablas:[dx,0,54],soportes:[dx*1.4,lado*58,-4]}[g];
+const T=new THREE.Matrix4();const t=DATOS.cama.T[p.nombre];if(t)T.set(...t.flat());
+const q=new THREE.Quaternion().setFromRotationMatrix(T);const d=c.clone().applyMatrix4(T).sub(c);
+const mod=cl(Math.floor((c.x-cerB.min.x)/Lm),0,4);
+root.add(o.mesh);return{...o,g,c,ex:new THREE.Vector3(...ex),q,d,lado,mod}});
+/* otros prototipos, escalados al largo del P4 */
+const OTROS={};
+for(const k of ['base','p1','p2','p3']){const gr=new THREE.Group();const b=new THREE.Box3();DATOS[k].forEach(p=>b.union(p.geo.boundingBox));
+const s=SZ.x/(b.max.x-b.min.x);gr.scale.setScalar(s);const bc=b.getCenter(new THREE.Vector3());
+gr.position.set(C.x-bc.x*s,C.y-bc.y*s,box.min.z-b.min.z*s);
+const ps=DATOS[k].map(p=>{const o=hacer(p,VERS[k].tinte,k);o.mesh.matrixAutoUpdate=true;gr.add(o.mesh);return o});
+if(k==='base')ps.forEach(o=>{o.m.emissive=new THREE.Color(0x1d3a66);o.m.roughness=.3});
+root.add(gr);OTROS[k]={gr,ps}}
+/* etiquetas */
+const capa=canvas.parentElement.querySelector('.etq');const etq={};
+if(capa){for(const g of GR){const s=document.createElement('span');s.textContent=ETQ[g];capa.appendChild(s);
+const bb=new THREE.Box3();P4.filter(o=>o.g===g).forEach(o=>bb.union(o.mesh.geometry.boundingBox));etq[g]={el:s,p:new THREE.Vector3((bb.min.x+bb.max.x)/2,bb.min.y,bb.max.z)}}}
+const aMundo=v=>new THREE.Vector3(v.x,v.z,-v.y);
+const M=new THREE.Matrix4(),R=new THREE.Matrix4(),Rp=new THREE.Matrix4(),T1=new THREE.Matrix4(),T2=new THREE.Matrix4(),qb=new THREE.Quaternion(),q0=new THREE.Quaternion(),tmp=new THREE.Vector3(),col=new THREE.Color();
+const MODC=[new THREE.Color(0x3F7CC0),new THREE.Color(0x9cc2ec)];
+let W=1,H=1,tiempo=0;
+const tam=()=>{const r=canvas.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()};
+tam();new ResizeObserver(tam).observe(canvas);
+let controls=null;
+if(orbit){controls=new OrbitControls(cam,canvas);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=RAD*.4;controls.maxDistance=RAD*8;controls.maxPolarAngle=Math.PI*.495;
+controls.target.copy(aMundo(C));cam.position.copy(aMundo(C)).add(new THREE.Vector3(RAD*2.2,RAD*1.5,RAD*3.3));controls.update()}
+function aplicar(S,dt=0){
+tiempo+=dt;
+const F=Math.min(1,GR.reduce((a,g)=>a+(S.foco[g]||0),0));
+for(const o of P4){
+const w=S.foco[o.g]||0,oc=S.oculto?.[o.g]||0;
+const b=S.b,lift=o.g==='tablas'?S.lift*36:0,arco=Math.sin(Math.PI*b)*70;
+let ang=0,out=0;if(o.g==='pasadores'){ang=(S.tw-1)*Math.PI/2;out=S.out*20*o.lado}
+qb.copy(q0).slerp(o.q,b);R.makeRotationFromQuaternion(qb);Rp.makeRotationY(ang);
+tmp.copy(o.c).addScaledVector(o.ex,S.exp).addScaledVector(o.d,b);tmp.z+=lift+arco;tmp.y+=out;
+T1.makeTranslation(tmp.x,tmp.y,tmp.z);T2.makeTranslation(-o.c.x,-o.c.y,-o.c.z);
+o.mesh.matrix.copy(T1).multiply(R).multiply(Rp).multiply(T2);o.mesh.matrixWorldNeedsUpdate=true;
+col.copy(MARFIL);if(o.g==='cerchas'&&S.mods>0)col.lerp(MODC[o.mod%2],S.mods);
+col.lerp(new THREE.Color(COL[o.g]),w);o.m.color.copy(col);
+let op=(1-.86*cl(F-w))*(S.ver.p4||0)*(1-oc);const gh=cl(F-w)*(S.ver.p4||0)*(1-oc);o.m.opacity=op;o.m.depthWrite=op>.97;o.lm.color.setRGB(.55*gh,.6*gh,.68*gh);o.lm.opacity=.22*op+.3*gh;o.mesh.visible=op>.01||gh>.01;}
+for(const k in OTROS){const v=S.ver[k]||0;const{gr,ps}=OTROS[k];gr.visible=v>.01;
+const op=k==='base'?.78*v:v;ps.forEach(o=>{o.m.opacity=op;o.m.depthWrite=v>.97;o.lm.opacity=(k==='base'?.5:.22)*v});
+}
+placa.material.opacity=S.b*.95;marco.material.opacity=S.b;
+if(!controls){
+const tg=new THREE.Vector3().lerpVectors(C,camaC,S.tc);tg.x+=S.tx||0;tg.y+=S.ty||0;tg.z+=S.tz||0;
+const tw=aMundo(tg);const az=S.az+S.giro*Math.sin(tiempo*.3)*.45,el=S.el;
+const dd=RAD*S.d*1.45*(W/H<1?2.9:W/H<1.3?1.35:1);
+cam.position.set(tw.x+dd*Math.sin(az)*Math.cos(el),tw.y+dd*Math.sin(el),tw.z+dd*Math.cos(az)*Math.cos(el));cam.lookAt(tw);
+const off=W>760?S.off:0,offy=W>760?0:S.offm;if(off||offy)cam.setViewOffset(W,H,-W*off,H*offy,W,H);else cam.clearViewOffset();
+}else{controls.update()}
+sol.target.position.copy(aMundo(C));
+renderer.render(scene,cam);
+if(capa)for(const g of GR){const e=etq[g];const w=S.foco[g]||0;const p=aMundo(e.p.clone().addScaledVector(P4.find(o=>o.g===g).ex,S.exp)).project(cam);
+e.el.style.left=((p.x+1)/2*W)+'px';e.el.style.top=((1-p.y)/2*H)+'px';e.el.style.opacity=w>.6&&S.b<.1?1:0}}
+return{aplicar,cam,controls,C,camaC,RAD,renderer,aMundo,canvas}}
+
+/* ---------- estados de la historia ---------- */
+const DEF={az:.62,el:.3,d:2.4,tc:0,tx:0,ty:0,tz:0,exp:0,b:0,out:0,tw:1,lift:0,mods:0,foco:{},ver:{p4:1},giro:0,off:.14,offm:.17};
+const K=[
+{az:.72,el:.3,d:2.45,giro:1,off:.1,offm:-.2},
+{az:.35,el:.22,d:2.3,giro:.5},
+{az:0,el:.1,d:2.2,mods:1},
+{az:.75,el:.5,d:2.9,exp:1},
+{az:.55,el:.32,d:2.6,exp:.55,foco:{cerchas:1}},
+{az:.95,el:.18,d:2.6,exp:.55,foco:{vigas_piso:1}},
+{az:.5,el:.62,d:2.6,exp:.55,foco:{tablas:1}},
+{az:.35,el:.25,d:2.6,exp:.55,foco:{pasadores:1}},
+{az:.9,el:.28,d:2.5,exp:.4,foco:{soportes:1}},
+{az:.5,el:.22,d:1.0,tx:-30,ty:-24,tz:8,out:1,tw:0,foco:{pasadores:1}},
+{az:.55,el:.24,d:1.0,tx:-30,ty:-24,tz:8,out:0,tw:0,foco:{pasadores:1}},
+{az:.62,el:.26,d:1.0,tx:-30,ty:-24,tz:8,out:0,tw:1,foco:{pasadores:1}},
+{az:.45,el:.62,d:2.1,lift:1,foco:{tablas:1}},
+{az:.5,el:.58,d:2.1,lift:0,foco:{tablas:.6}},
+{az:.0,el:1.22,d:3.7,tc:1,b:1,off:.16},
+{az:.7,el:.3,d:2.5,ver:{base:1},giro:.6},
+{az:.7,el:.3,d:2.5,ver:{p1:1},giro:.6},
+{az:.7,el:.3,d:2.5,ver:{p2:1},giro:.6},
+{az:.7,el:.3,d:2.5,ver:{p3:1},giro:.6},
+{az:.7,el:.3,d:2.5,ver:{p4:1},giro:.6}].map(k=>({...DEF,...k,foco:k.foco||{},ver:k.ver||{p4:1}}));
+const mezclar=(a,b,t)=>{const o={};for(const k in a){const x=a[k],y=b[k];if(typeof x==='number')o[k]=x+(y-x)*t;else if(x&&typeof x==='object'){o[k]={};const ks=new Set([...Object.keys(x),...Object.keys(y)]);for(const j of ks){const u=x[j]||0,v=y[j]||0;o[k][j]=u+(v-u)*t}}}return o};
+
+if(DATOS){
+const pasos=[...document.querySelectorAll('.paso')];
+const capnav=document.getElementById('capnav'),prog=document.getElementById('prog');
+const caps=pasos.map((p,i)=>[p.dataset.cap,i]).filter(x=>x[0]);
+capnav.innerHTML=caps.map(([n,i])=>`<button type="button" data-i="${i}"><span>${n}</span><i></i></button>`).join('');
+capnav.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pasos[+b.dataset.i].scrollIntoView({behavior:'smooth',block:'center'})});
+const capBtns=[...capnav.children];
+const V1=crearVisor(document.getElementById('c3d'));
+if(CAPTURA){
+/* una imagen fija por paso, para el PDF */
+const cv=V1.canvas;cv.parentElement.style.cssText='display:block;position:fixed;left:0;top:0;width:1440px;height:900px;visibility:hidden';
+for(let k=0;k<4;k++)await new Promise(r=>requestAnimationFrame(r));
+pasos.forEach((p,i)=>{V1.aplicar(K[i],0);const im=document.createElement('img');im.className='foto3d';im.alt='';im.src=cv.toDataURL('image/jpeg',.9);p.prepend(im)});
+document.documentElement.dataset.listo='1';
+}else{
+let visible1=true;new IntersectionObserver(es=>{visible1=es[0].isIntersecting}).observe(document.getElementById('historia'));
+let last=performance.now();
+const estado=()=>{const mid=innerHeight*.55;let i=0;for(let j=0;j<pasos.length;j++)if(pasos[j].getBoundingClientRect().top<=mid)i=j;
+const r=pasos[i].getBoundingClientRect();const f=cl(((mid-r.top)/r.height-.4)/.5);
+const t=i<K.length-1?ease(f):0;capBtns.forEach(b=>{const j=+b.dataset.i;const sig=capBtns.find(x=>+x.dataset.i>j);b.classList.toggle('on',i>=j&&(!sig||i<+sig.dataset.i))});
+const h=document.getElementById('historia').getBoundingClientRect();prog.style.width=(cl(-h.top/(h.height-innerHeight))*100)+'%';
+return mezclar(K[i],K[Math.min(i+1,K.length-1)],t)};
+/* visor libre */
+const V2=crearVisor(document.getElementById('c3e'),{orbit:true});
+const obj={...DEF,giro:0,oculto:{}},cur=JSON.parse(JSON.stringify(obj));
+const verBtns=document.getElementById('eVer'),modoBtns=document.getElementById('eModo'),gr=document.getElementById('eGr'),lect=document.getElementById('eLect');
+const CANT={cerchas:10,vigas_piso:6,tablas:5,pasadores:24,soportes:4};
+gr.innerHTML=GR.map(g=>`<button type="button" data-g="${g}"><i style="background:#${COL[g].toString(16).padStart(6,'0')}"></i>${NOM[g]}<em>${CANT[g]}</em></button>`).join('');
+let ver='p4',modo='armado';
+const LECT={base:'<b>Línea base</b> · 1 m · 11 camas · ≈ 1,9 kg',p1:'<b>P1</b> · 350 mm · 85 piezas · aguantó 20 kg',p2:'<b>P2</b> · 240 mm · 45 piezas · los pasadores se caían',p3:'<b>P3</b> · 300 mm · 49 piezas · bayoneta y soportes',p4:'<b>P4</b> · 300 mm · 49 piezas · ≈ 283 g · final'};
+const actualizar=()=>{obj.ver={base:0,p1:0,p2:0,p3:0,p4:0};obj.ver[ver]=1;obj.exp=ver==='p4'&&modo==='explotado'?1:0;obj.b=ver==='p4'&&modo==='cama'?1:0;
+lect.innerHTML=LECT[ver]+(ver!=='p4'?'<br>El despiece, la cama y el giro funcionan con el P4.':'');
+[...verBtns.children].forEach(b=>b.classList.toggle('on',b.dataset.v===ver));[...modoBtns.children].forEach(b=>b.classList.toggle('on',b.dataset.v===modo))};
+verBtns.addEventListener('click',e=>{const b=e.target.closest('button');if(b){ver=b.dataset.v;actualizar()}});
+modoBtns.addEventListener('click',e=>{const b=e.target.closest('button');if(b){modo=b.dataset.v;if(modo!=='armado')ver='p4';actualizar()}});
+gr.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g;obj.oculto[g]=obj.oculto[g]?0:1;b.classList.toggle('off',!!obj.oculto[g])});
+let giroT=-1;document.getElementById('eGiro').addEventListener('click',()=>{giroT=0;ver='p4';actualizar()});
+actualizar();
+let visible2=false;new IntersectionObserver(es=>{visible2=es[0].isIntersecting}).observe(document.getElementById('c3e'));
+const tgW=new THREE.Vector3();
+const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;
+if(visible1)V1.aplicar(estado(),dt);
+if(visible2){if(giroT>=0){giroT+=dt;const k=giroT;obj.out=k<1?ease(cl(k)):k<2?1-ease(cl(k-1)):0;obj.tw=k<.9?1-ease(cl(k/.9)):k<2?0:ease(cl(k-2));if(k>3.2)giroT=-1}
+const a=1-Math.exp(-dt*5);for(const k in obj){if(typeof obj[k]==='number')cur[k]+=(obj[k]-cur[k])*(k==='out'||k==='tw'?1:a);else for(const j in obj[k]){cur[k][j]=(cur[k][j]||0)+((obj[k][j]||0)-(cur[k][j]||0))*a}}
+tgW.copy(V2.aMundo(new THREE.Vector3().lerpVectors(V2.C,V2.camaC,cur.b)));const dlt=tgW.clone().sub(V2.controls.target).multiplyScalar(a);V2.controls.target.add(dlt);V2.cam.position.add(dlt);
+V2.aplicar(cur,dt)}
+requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+}
+</script>
+</body>
+</html>
